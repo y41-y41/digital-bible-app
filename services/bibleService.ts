@@ -11,20 +11,29 @@ const bibleData: Record<string, any> = {
 
 // Helper to get sanitized book name for lookup
 const getLookupName = (bookName: string): string => {
-    return bookName.replace(/\s/g, '');
+    return bookName.toLowerCase().replace(/\s+/g, '');
+};
+
+const findBookChapters = (bookName: string): any | undefined => {
+    const lookupName = getLookupName(bookName);
+    const exactMatch = Object.keys(bibleData).find(key => getLookupName(key) === lookupName);
+    if (exactMatch) {
+        return bibleData[exactMatch];
+    }
+    return undefined;
 };
 
 export const getChapter = async (bookName: string, chapter: number): Promise<ChapterData | null> => {
     try {
-        const lookupName = getLookupName(bookName);
-        const bookChapters = bibleData[lookupName];
+        const bookChapters = findBookChapters(bookName);
+        const chapterKey = String(chapter);
         
-        if (!bookChapters || !bookChapters[chapter]) {
+        if (!bookChapters || !bookChapters[chapterKey]) {
              console.warn(`No chapter data found for ${bookName} ${chapter} in bundled data.`);
              return null;
         }
 
-        const verseData: Record<string, string> = bookChapters[chapter];
+        const verseData: Record<string, string> = bookChapters[chapterKey];
         const verses: BibleVerse[] = Object.entries(verseData).map(([verseNum, text]) => ({
             book_name: bookName,
             chapter: chapter,
@@ -66,8 +75,7 @@ export const search = async (params: SearchParams, bibleBooks: Book[]): Promise<
     const chapterToSearch = chapter.trim() ? parseInt(chapter, 10) : null;
     
     for (const book of booksToSearch) {
-        const lookupName = getLookupName(book.name);
-        const bookChapters = bibleData[lookupName];
+        const bookChapters = findBookChapters(book.name);
         if (!bookChapters) continue;
 
         const chaptersToScan = chapterToSearch ? [String(chapterToSearch)] : Object.keys(bookChapters);
@@ -103,8 +111,7 @@ export const resolveFavorites = async (refs: FavoriteVerseRef[]): Promise<Resolv
     for (const ref of refs) {
         try {
             const [_translation, bookName, chapterNumStr, verseNumStr] = ref.split(':');
-            const lookupName = getLookupName(bookName);
-            const bookChapters = bibleData[lookupName];
+            const bookChapters = findBookChapters(bookName);
             
             if (bookChapters && bookChapters[chapterNumStr]) {
                 const rawText = bookChapters[chapterNumStr][verseNumStr];
@@ -134,8 +141,7 @@ export const resolveHighlights = async (highlights: VerseHighlight[]): Promise<R
     for (const highlight of highlights) {
         try {
             const [, bookName, chapterNumStr, verseNumStr] = highlight.ref.split(':');
-            const lookupName = getLookupName(bookName);
-            const bookChapters = bibleData[lookupName];
+            const bookChapters = findBookChapters(bookName);
             
             if (bookChapters && bookChapters[chapterNumStr]) {
                 const rawText = bookChapters[chapterNumStr][verseNumStr];

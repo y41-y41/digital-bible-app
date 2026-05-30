@@ -372,8 +372,7 @@ const App: React.FC = () => {
     }
     
     return (
-      <div className="mt-12">
-        <h2 className="text-2xl font-bold text-[var(--color-text-header)] drop-shadow-lg mb-4 text-center">Search the Bible (KJV)</h2>
+      <div>
         <form onSubmit={handleSubmit} className="max-w-2xl mx-auto bg-[var(--color-card-bg-translucent)] backdrop-blur-sm p-6 rounded-xl shadow-md border-2 border-[var(--color-text-header)] flex flex-col gap-6">
           <div>
             <label htmlFor="search-query" className="block text-sm font-medium text-[var(--color-text-muted)] mb-2">Search for a word or phrase</label>
@@ -456,6 +455,7 @@ const App: React.FC = () => {
              </div>
              
              <div className="mt-12">
+                <h2 className="text-2xl font-bold text-[var(--color-text-header)] drop-shadow-lg mb-4 text-center">Search the Bible (KJV)</h2>
                 <HomeSearch onSearch={handleSearch} />
              </div>
           </div>
